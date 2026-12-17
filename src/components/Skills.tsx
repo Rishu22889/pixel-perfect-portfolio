@@ -2,34 +2,33 @@ import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const skillCategories = [
   {
-    title: 'Machine Learning & AI',
+    title: 'Machine Learning & Deep Learning',
     skills: [
       { name: 'PyTorch', level: 88 },
-      { name: 'Scikit-learn', level: 85 },
-      { name: 'CNNs & Transfer Learning', level: 87 },
-      { name: 'Model Evaluation (Precision/Recall/F1)', level: 82 },
-      { name: 'Data Preprocessing & Feature Engineering', level: 84 },
+      { name: 'Hugging Face Transformers & PEFT', level: 85 },
+      { name: 'Scikit-learn, Pandas, NumPy', level: 85 },
+      { name: 'Distributed Training (DDP, FP16)', level: 80 },
+      { name: 'Evaluation & Ablations (Bootstrap CIs)', level: 84 },
     ],
   },
   {
-    title: 'LLMs & Data Systems',
+    title: 'LLMs, Speech & Vision',
     skills: [
-      { name: 'Vision-Language Models (Qwen2.5-VL, PaddleOCR-VL)', level: 84 },
-      { name: 'LoRA / QLoRA Fine-Tuning', level: 83 },
-      { name: 'LLaMA 3 (Ollama)', level: 80 },
-      { name: 'RAG (Retrieval-Augmented Generation)', level: 82 },
-      { name: 'FAISS Vector Search', level: 80 },
-      { name: 'Prompt Engineering', level: 78 },
-      { name: 'ETL Pipelines (PDF + Web Data)', level: 83 },
+      { name: 'Vision-Language Models (Qwen2.5-VL)', level: 84 },
+      { name: 'Speech Recognition & Speech Translation', level: 82 },
+      { name: 'LoRA & Full Fine-Tuning', level: 85 },
+      { name: 'RL Fine-Tuning (GRPO)', level: 78 },
+      { name: 'RAG & Vector Search (FAISS)', level: 80 },
+      { name: 'LLM-as-Judge Evaluation', level: 80 },
     ],
   },
   {
-    title: 'Backend, Web & Deployment',
+    title: 'Backend, Infra & Deployment',
     skills: [
-      { name: 'FastAPI / Flask', level: 88 },
-      { name: 'REST API Design', level: 86 },
-      { name: 'React (Frontend Integration)', level: 75 },
-      { name: 'Docker & Deployment', level: 80 },
+      { name: 'FastAPI / Flask', level: 86 },
+      { name: 'Docker & Containers', level: 82 },
+      { name: 'Linux & Slurm GPU Clusters', level: 80 },
+      { name: 'WebSocket Streaming Servers', level: 76 },
       { name: 'Git & GitHub', level: 90 },
     ],
   },
@@ -47,7 +46,8 @@ export const Skills = () => {
               Technical <span className="gradient-text">Skills</span>
             </h2>
             <p className="section-subheading mx-auto">
-              A practical toolkit for building and deploying ML-powered applications            </p>
+              A practical toolkit for training, evaluating and deploying ML systems
+            </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">

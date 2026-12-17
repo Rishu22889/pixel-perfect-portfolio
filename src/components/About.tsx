@@ -9,18 +9,18 @@ const highlights = [
   },
   {
     icon: Zap,
-    title: 'Applied Machine Learning',
-    description: 'Building and deploying ML models with a focus on real-world use cases and performance',
+    title: 'Model Training at Scale',
+    description: 'Fine-tuning LLMs, vision-language and speech models, from LoRA to full fine-tuning and RL, on multi-GPU clusters',
   },
   {
     icon: Palette,
-    title: 'End-to-End Projects',
-    description: 'Taking ideas from data preprocessing and modeling to complete web applications',
+    title: 'Data to Deployment',
+    description: 'Building datasets, training pipelines and rigorous evaluations, then serving models in containers',
   },
   {
     icon: Users,
-    title: 'Consistent Learner',
-    description: 'Actively improving through competitive programming, projects, and certifications',
+    title: 'Competitions & Teamwork',
+    description: 'Inter IIT Tech Meet 15.0, hackathons and competitive programming',
   },
 ];
 
@@ -37,7 +37,7 @@ export const About = () => {
               About <span className="gradient-text">Me</span>
             </h2>
             <p className="section-subheading mx-auto">
-              A passionate developer dedicated to creating impactful digital solutions
+              An ML engineer in training who builds models end to end, from data to deployment
             </p>
           </div>
 
@@ -45,15 +45,14 @@ export const About = () => {
             {/* About Text */}
             <div className="space-y-6">
               <p className="text-lg text-muted-foreground leading-relaxed">
-                I’m a B.Tech student at IIT ISM Dhanbad focused on building systems where machine learning meets production software. I enjoy shipping end-to-end products — from data pipelines and models to responsive UIs and reliable deployments. My work emphasizes reproducibility, scale, and measurable impact.
+                I’m a B.Tech student at IIT (ISM) Dhanbad who builds machine learning systems end to end: data pipelines, model training, evaluation and deployment. At Inter IIT Tech Meet 15.0 (High Prep, Sarvam AI) I worked on SarvaVaani, a real-time Hindi-to-English speech-to-speech translator, from a 200-hour Hindi dataset to a 3.1B-parameter streaming model fine-tuned with SFT and GRPO reinforcement learning. I care about reproducibility, honest evaluation and measurable impact.
               </p>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-              <ul>
-    <li>Strong foundations in DSA, algorithms, and system thinking</li>
-    <li>Hands-on experience deploying ML models as web applications</li>
-    <li>Comfortable with both backend logic and frontend UX</li>
-  </ul>
-                 </p>
+              <ul className="text-lg text-muted-foreground leading-relaxed list-disc pl-6 space-y-1">
+                <li>Fine-tuning LLMs, vision-language and speech models (LoRA, full fine-tuning, RL)</li>
+                <li>Training on multi-GPU clusters with PyTorch DDP and Slurm</li>
+                <li>Shipping models as APIs and streaming services with Docker</li>
+                <li>Strong foundations in DSA and competitive programming</li>
+              </ul>
 
               <div className="flex flex-wrap gap-4 pt-4">
                 <div className="glass-card px-4 py-2 rounded-full">
@@ -61,7 +60,7 @@ export const About = () => {
                   <span className="text-muted-foreground ml-2">Year Student</span>
                 </div>
                 <div className="glass-card px-4 py-2 rounded-full">
-                  <span className="text-primary font-medium">5+</span>
+                  <span className="text-primary font-medium">10+</span>
                   <span className="text-muted-foreground ml-2">Projects Completed</span>
                 </div>
                 <div className="glass-card px-4 py-2 rounded-full">
