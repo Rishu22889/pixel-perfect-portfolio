@@ -56,7 +56,7 @@ export const About = () => {
 
               <div className="flex flex-wrap gap-4 pt-4">
                 <div className="glass-card px-4 py-2 rounded-full">
-                  <span className="text-primary font-medium">2nd</span>
+                  <span className="text-primary font-medium">3rd</span>
                   <span className="text-muted-foreground ml-2">Year Student</span>
                 </div>
                 <div className="glass-card px-4 py-2 rounded-full">
