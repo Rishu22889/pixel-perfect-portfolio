@@ -12,6 +12,22 @@ import {
 
 const projects = [
   {
+    title: "SarvaVaani – Real-Time Hindi-to-English Speech Translation",
+    image: "/projects/sarvavaani.png",
+    description:
+      "Inter IIT Tech Meet 15.0 (High Prep, Sarvam AI): a streaming speech-to-speech model that hears Hindi, including Hindi-English code-mixing, and speaks English while the Hindi is still arriving. Built BharatBoli, a 200-hour Hindi speech dataset (16K clips, 180K sentences, 17 licensed sources) with a pipeline of quality checks, speaker diarization, language ID, multi-model ASR voting (WER 6.91), word-level alignment and LLM translation. Generated 16K training pairs of TTS English speech timed word by word after the aligned Hindi. Fully fine-tuned the 3.1B-parameter Hibiki-Zero model on H100 GPUs with supervised fine-tuning, then GRPO reinforcement learning with BLEU and latency rewards. Raised intent accuracy from 54.4% to 66.5% and entity accuracy from 67.3% to 71.9%, and cut latency by 31% (4.42 s to 3.05 s), confirmed with paired bootstrap 95% confidence intervals. Deployed as an offline WebSocket streaming server in a container that passed the organizers' submission check.",
+    tech: [
+      "PyTorch",
+      "Hugging Face",
+      "Hibiki-Zero",
+      "GRPO",
+      "Slurm",
+      "Docker"
+    ],
+    featured: true,
+    links: [],
+  },
+  {
     title: "Remote-Sensing Image Captioning with VLMs",
     image: "/projects/vlm_captioning.png",
     description:
@@ -425,6 +441,7 @@ const ProjectModal = ({ project, open, onClose }: { project: any; open: boolean;
           </div>
 
           {/* Links */}
+          {project.links.length > 0 && (
           <div>
             <h3 className="font-semibold text-lg mb-3">Project Links</h3>
             <div className="flex flex-wrap gap-3">
@@ -445,6 +462,7 @@ const ProjectModal = ({ project, open, onClose }: { project: any; open: boolean;
               })}
             </div>
           </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -525,7 +543,7 @@ export const Projects = () => {
                     <h3 className="font-display font-semibold text-lg group-hover:text-primary transition-colors">
                       {project.title}
                     </h3>
-                    <ProjectMenu links={project.links} onClick={(e) => e.stopPropagation()} />
+                    {project.links.length > 0 && <ProjectMenu links={project.links} onClick={(e) => e.stopPropagation()} />}
                   </div>
 
                   <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
@@ -566,7 +584,7 @@ export const Projects = () => {
               >
                 <div className="flex items-center justify-between mb-4">
                   <Folder className="text-primary" size={32} />
-                  <ProjectMenu links={project.links} onClick={(e) => e.stopPropagation()} />
+                  {project.links.length > 0 && <ProjectMenu links={project.links} onClick={(e) => e.stopPropagation()} />}
                 </div>
 
                 <h4 className="font-display font-semibold mb-2 group-hover:text-primary transition-colors">

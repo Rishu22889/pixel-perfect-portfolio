@@ -4,6 +4,13 @@ import { Award, Trophy, Star, Medal } from 'lucide-react';
 const achievements = [
   {
     icon: Trophy,
+    title: 'Inter IIT Tech Meet 15.0',
+    organization: 'High Prep – Sarvam AI',
+    description:
+      'Represented IIT (ISM) Dhanbad in the High Prep problem statement, building a real-time Hindi-to-English speech-to-speech translation system.',
+  },
+  {
+    icon: Trophy,
     title: 'Hackathon Participant',
     organization: 'AI Hackathons & Hackfest',
     description:
