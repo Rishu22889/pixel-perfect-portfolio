@@ -1,38 +1,30 @@
 import { useEffect, useState } from 'react';
 
-export const useActiveSection = (sectionIds: string[]) => {
-  const [activeSection, setActiveSection] = useState<string>('home');
+/** The section crossing the middle of the viewport. Also written to <html data-section> for the backdrop. */
+export const useActiveSection = (sectionIds: readonly string[]) => {
+  const [activeSection, setActiveSection] = useState(sectionIds[0]);
 
   useEffect(() => {
-    const elements = sectionIds
-      .map(id => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-
-    if (elements.length === 0) return;
-
     const observer = new IntersectionObserver(
       (entries) => {
-        // Get all visible sections
-        const visible = entries
-          .filter(entry => entry.isIntersecting)
-          .sort(
-            (a, b) => b.intersectionRatio - a.intersectionRatio
-          );
-
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
-        }
+        const entry = entries.find((e) => e.isIntersecting);
+        if (entry) setActiveSection(entry.target.id);
       },
-      {
-        threshold: [0.3, 0.6, 0.9], // important for long sections
-        rootMargin: '-80px 0px -40% 0px', // navbar + bottom bias
-      }
+      // A one-pixel band, so sections taller than the screen still register.
+      { rootMargin: '-50% 0px -50% 0px' }
     );
 
-    elements.forEach(el => observer.observe(el));
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
 
     return () => observer.disconnect();
   }, [sectionIds]);
+
+  useEffect(() => {
+    document.documentElement.dataset.section = activeSection;
+  }, [activeSection]);
 
   return activeSection;
 };

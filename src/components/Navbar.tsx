@@ -1,127 +1,146 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import * as m from 'motion/react-m';
 import { useActiveSection } from '@/hooks/useActiveSection';
+import { cn } from '@/lib/utils';
 
 const navLinks = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
+  { id: 'lab', label: 'Lab' },
+  { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'achievements', label: 'Achievements' },
   { id: 'contact', label: 'Contact' },
 ];
 
+const sectionIds = navLinks.map((link) => link.id);
+
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDark, setIsDark] = useState(true);
-  const activeSection = useActiveSection(navLinks.map((link) => link.id));
+  const activeSection = useActiveSection(sectionIds);
+  const overHero = activeSection === 'home';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.remove('light');
-    } else {
-      document.documentElement.classList.add('light');
-    }
+    document.documentElement.classList.toggle('light', !isDark);
   }, [isDark]);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsOpen(false);
-    }
-  };
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => desktop.matches && setIsOpen(false);
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
+
+  const themeButton = (
+    <button
+      onClick={() => setIsDark(!isDark)}
+      className="icon-btn"
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+    >
+      {isDark ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'glass-card py-3' : 'py-5 bg-transparent'
-      }`}
+    <header
+      className={cn(
+        'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color] duration-300',
+        overHero && 'screen !bg-transparent',
+        isScrolled && !overHero ? 'border-border bg-background/90 backdrop-blur-md' : 'border-transparent'
+      )}
     >
-      <div className="container mx-auto px-6 flex items-center justify-between">
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToSection('home');
-          }}
-          className="text-2xl font-display font-bold gradient-text"
-        >
+      <nav
+        aria-label="Main"
+        className={cn(
+          'wrap flex items-center justify-between transition-[height] duration-300',
+          isScrolled ? 'h-14' : 'h-20'
+        )}
+      >
+        <a href="#home" className="text-xl font-bold tracking-tight" style={{ fontStretch: '118%' }}>
           Risu Raj
         </a>
 
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => scrollToSection(link.id)}
-              className={`nav-link text-sm font-medium ${
-                activeSection === link.id ? 'active' : ''
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
-          <button
-            onClick={() => setIsDark(!isDark)}
-            className="p-2 rounded-lg bg-secondary hover:bg-muted transition-colors"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+        <div className="hidden items-center gap-1 lg:flex">
+          {navLinks.slice(1).map((link) => {
+            const active = activeSection === link.id;
+            return (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                aria-current={active ? 'true' : undefined}
+                className={cn(
+                  'relative flex h-11 items-center px-3 text-[0.95rem] font-medium transition-colors duration-200 hover:text-foreground',
+                  active ? 'text-foreground' : 'text-muted-foreground'
+                )}
+              >
+                {link.label}
+                {active && (
+                  <m.span
+                    layoutId="nav-indicator"
+                    className="absolute inset-x-3 bottom-1.5 h-0.5 bg-primary"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
+                )}
+              </a>
+            );
+          })}
+          <span className="ml-2">{themeButton}</span>
         </div>
 
-        {/* Mobile Menu Button */}
-        <div className="flex items-center gap-4 md:hidden">
-          <button
-            onClick={() => setIsDark(!isDark)}
-            className="p-2 rounded-lg bg-secondary hover:bg-muted transition-colors"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="p-2"
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+        <div className="flex items-center gap-1 lg:hidden">
+          {themeButton}
+          <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
+            <Dialog.Trigger className="icon-btn text-foreground" aria-label="Open menu">
+              <Menu size={24} />
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Content
+                aria-describedby={undefined}
+                className="sheet screen fixed inset-0 z-[70] flex flex-col overflow-y-auto px-5 pb-8 sm:px-8"
+                style={{ '--from': '0 0 100% 0' } as React.CSSProperties}
+                // The link already moved the page. Returning focus to the button would scroll it back.
+                onCloseAutoFocus={(e) => e.preventDefault()}
+              >
+                <div className="flex h-20 shrink-0 items-center justify-between">
+                  <Dialog.Title className="text-xl font-bold tracking-tight">Menu</Dialog.Title>
+                  <Dialog.Close className="icon-btn text-foreground" aria-label="Close menu">
+                    <X size={24} />
+                  </Dialog.Close>
+                </div>
+                <ul className="my-auto">
+                  {navLinks.map((link, i) => (
+                    <li key={link.id} className="sheet-item" style={{ '--i': i } as React.CSSProperties}>
+                      <a
+                        href={`#${link.id}`}
+                        onClick={() => setIsOpen(false)}
+                        aria-current={activeSection === link.id ? 'true' : undefined}
+                        className={cn(
+                          'display block py-2 text-[min(11vw,8svh)]',
+                          activeSection === link.id ? 'text-primary' : 'text-foreground'
+                        )}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
-      </div>
-
-      {/* Mobile Navigation */}
-      <div
-        className={`md:hidden absolute top-full left-0 right-0 glass-card transition-all duration-300 ${
-          isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
-        }`}
-      >
-        <div className="container mx-auto px-6 py-4 flex flex-col gap-4">
-          {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => scrollToSection(link.id)}
-              className={`text-left py-2 text-sm font-medium transition-colors ${
-                activeSection === link.id ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 };

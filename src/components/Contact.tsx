@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
-import { Mail, MapPin, Phone, Send, Github, Linkedin, Twitter } from 'lucide-react';
+import { Mail, MapPin, Phone, Send, Github, Linkedin } from 'lucide-react';
+import { Magnetic } from './Magnetic';
+import { SplitText } from './SplitText';
 import { useToast } from '@/hooks/use-toast';
-import emailjs from '@emailjs/browser';
+import { cn } from '@/lib/utils';
 
 const contactInfo = [
   {
@@ -24,7 +25,6 @@ const contactInfo = [
   },
 ];
 
-
 const socialLinks = [
   {
     icon: Github,
@@ -38,9 +38,25 @@ const socialLinks = [
   },
 ];
 
+const BARS = 72;
+
+/** The visitor's message as a signal: one bar per character, newest on the right. */
+const MessageWave = ({ text }: { text: string }) => {
+  const tail = text.slice(-BARS).padStart(BARS, ' ');
+  return (
+    <div aria-hidden="true" className="mt-5 flex h-10 items-center gap-[3px]">
+      {[...tail].slice(0, BARS).map((char, i) => (
+        <span
+          key={i}
+          className="h-full flex-1 rounded-full bg-primary transition-transform duration-200"
+          style={{ transform: `scaleY(${char.trim() ? 0.2 + ((char.charCodeAt(0) * 37) % 80) / 100 : 0.05})` }}
+        />
+      ))}
+    </div>
+  );
+};
 
 export const Contact = () => {
-  const { ref, isVisible } = useScrollReveal();
   const { toast } = useToast();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -71,42 +87,42 @@ export const Contact = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  if (!validateForm()) return;
+    if (!validateForm()) return;
 
-  setIsSubmitting(true);
+    setIsSubmitting(true);
 
-  try {
-    await emailjs.send(
-      'service_swh1fcd',
-      'template_6xgff0s',
-      {
-        from_name: formData.name,
-        reply_to: formData.email,
-        message: formData.message,
-      },
-      'wJHOl68yG7DoO2wM0'
-    );
+    try {
+      const { default: emailjs } = await import('@emailjs/browser');
+      await emailjs.send(
+        'service_swh1fcd',
+        'template_6xgff0s',
+        {
+          from_name: formData.name,
+          reply_to: formData.email,
+          message: formData.message,
+        },
+        'wJHOl68yG7DoO2wM0'
+      );
 
-    toast({
-      title: 'Message sent!',
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    });
+      toast({
+        title: 'Message sent!',
+        description: "Thanks for reaching out. I'll get back to you soon.",
+      });
 
-    setFormData({ name: '', email: '', message: '' });
-  } catch (error) {
-    toast({
-      title: 'Failed to send message',
-      description: 'Please try again later or email me directly.',
-      variant: 'destructive',
-    });
-  }
+      setFormData({ name: '', email: '', message: '' });
+    } catch {
+      toast({
+        title: 'Failed to send message',
+        description: 'Please try again later or email me directly.',
+        variant: 'destructive',
+      });
+    }
 
-  setIsSubmitting(false);
-};
-
+    setIsSubmitting(false);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -116,140 +132,116 @@ const handleSubmit = async (e: React.FormEvent) => {
     }
   };
 
+  const field = (name: keyof typeof formData) => ({
+    id: name,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    'aria-invalid': !!errors[name],
+    'aria-describedby': errors[name] ? `${name}-error` : undefined,
+    className: cn(
+      'w-full border-b bg-transparent py-3 text-xl outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus-visible:outline-none focus:shadow-[0_1px_0_0_hsl(var(--primary))]',
+      errors[name] ? 'border-destructive' : 'border-input'
+    ),
+  });
+
+  const fieldError = (name: string) =>
+    errors[name] && (
+      <p id={`${name}-error`} role="alert" className="mt-2 text-destructive">
+        {errors[name]}
+      </p>
+    );
+
   return (
-    <section id="contact" className="py-20 md:py-32 bg-secondary/30">
-      <div className="container mx-auto px-6">
-        <div ref={ref} className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="text-center mb-16">
-            <h2 className="section-heading">
-              Get In <span className="gradient-text">Touch</span>
-            </h2>
-            <p className="section-subheading mx-auto">
-  Interested in internships, collaborations, or ML projects? Let’s connect.
-</p>
+    <section id="contact" className="py-20 md:py-28">
+      <div className="wrap">
+        <h2 className="display text-[clamp(3.4rem,13vw,12.5rem)] !leading-[0.88]" data-words>
+          <SplitText>Get In Touch</SplitText>
+        </h2>
 
-          </div>
+        <div className="mt-14 grid gap-16 md:mt-24 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="max-w-[24ch] text-[clamp(1.5rem,2.6vw,2.2rem)] font-medium leading-[1.2] tracking-tight" data-reveal>
+              Interested in internships, collaborations, or ML projects? Let’s connect.
+            </p>
 
-          <div className="grid lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
-            {/* Contact Info */}
-            <div className="space-y-8">
-              <div>
-                <h3 className="font-display font-semibold text-xl mb-6">Contact Information</h3>
-                <div className="space-y-4">
-                  {contactInfo.map((info) => (
-                    <a
-                      key={info.label}
-                      href={info.href}
-                      className="flex items-center gap-4 p-4 glass-card rounded-xl hover:glow-effect transition-all duration-300 group"
-                    >
-                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                        <info.icon className="text-primary" size={20} />
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground text-sm">{info.label}</p>
-                        <p className="font-medium">{info.value}</p>
-                      </div>
-                    </a>
-                  ))}
+            <h3 className="sr-only">Contact Information</h3>
+            <dl className="mt-12 space-y-6" data-reveal>
+              {contactInfo.map((info) => (
+                <div key={info.label} className="flex items-start gap-4">
+                  <info.icon className="mt-1 shrink-0 text-primary" size={20} aria-hidden="true" />
+                  <div>
+                    <dt className="text-muted-foreground">{info.label}</dt>
+                    <dd className="text-xl font-medium">
+                      {info.href ? (
+                        <a
+                          href={info.href}
+                          className="link !min-h-0 py-1"
+                          {...(info.href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                        >
+                          {info.value}
+                        </a>
+                      ) : (
+                        info.value
+                      )}
+                    </dd>
+                  </div>
                 </div>
-              </div>
+              ))}
+            </dl>
 
-              <div>
-                <h3 className="font-display font-semibold text-xl mb-6">Follow Me</h3>
-                <div className="flex gap-4">
-                  {socialLinks.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-12 h-12 glass-card rounded-xl flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all duration-300"
-                      aria-label={social.label}
-                    >
-                      <social.icon size={20} />
-                    </a>
-                  ))}
-                </div>
+            <div className="mt-10" data-reveal>
+              <h3 className="text-muted-foreground">Follow Me</h3>
+              <div className="flex gap-8 text-xl">
+                {socialLinks.map((social) => (
+                  <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" className="link">
+                    <social.icon size={20} aria-hidden="true" />
+                    {social.label}
+                  </a>
+                ))}
               </div>
             </div>
-
-            {/* Contact Form */}
-            <form onSubmit={handleSubmit} className="glass-card p-8 rounded-2xl">
-              <h3 className="font-display font-semibold text-xl mb-6">Send a Message</h3>
-              
-              <div className="space-y-5">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium mb-2">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className={`w-full px-4 py-3 rounded-lg bg-background border ${
-                      errors.name ? 'border-destructive' : 'border-border'
-                    } focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors`}
-                    placeholder="John Doe"
-                  />
-                  {errors.name && (
-                    <p className="text-destructive text-sm mt-1">{errors.name}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium mb-2">
-                    Your Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className={`w-full px-4 py-3 rounded-lg bg-background border ${
-                      errors.email ? 'border-destructive' : 'border-border'
-                    } focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors`}
-                    placeholder="john@example.com"
-                  />
-                  {errors.email && (
-                    <p className="text-destructive text-sm mt-1">{errors.email}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    rows={5}
-                    className={`w-full px-4 py-3 rounded-lg bg-background border ${
-                      errors.message ? 'border-destructive' : 'border-border'
-                    } focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors resize-none`}
-                    placeholder="Tell me about your project..."
-                  />
-                  {errors.message && (
-                    <p className="text-destructive text-sm mt-1">{errors.message}</p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full btn-primary flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
-                  <Send size={18} />
-                </button>
-              </div>
-            </form>
-            
           </div>
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-8 lg:col-span-6 lg:col-start-7" data-reveal>
+            <h3 className="text-2xl font-semibold tracking-tight">Send a Message</h3>
+
+            <div>
+              <label htmlFor="name" className="font-medium">
+                Your Name
+              </label>
+              <input type="text" autoComplete="name" placeholder="John Doe" {...field('name')} />
+              {fieldError('name')}
+            </div>
+
+            <div>
+              <label htmlFor="email" className="font-medium">
+                Your Email
+              </label>
+              <input type="email" autoComplete="email" placeholder="john@example.com" {...field('email')} />
+              {fieldError('email')}
+            </div>
+
+            <div>
+              <label htmlFor="message" className="font-medium">
+                Message
+              </label>
+              <textarea rows={4} placeholder="Tell me about your project..." {...field('message')} />
+              {fieldError('message')}
+              <MessageWave text={formData.message} />
+            </div>
+
+            <Magnetic className="sm:w-fit">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50 sm:px-10"
+              >
+                <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
+                <Send size={18} aria-hidden="true" />
+              </button>
+            </Magnetic>
+          </form>
         </div>
       </div>
     </section>
