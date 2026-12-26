@@ -69,7 +69,9 @@ This project can be deployed easily on:
 
 * Update EmailJS credentials for contact form functionality
 * Replace images in the `public` folder as needed
-* Modify content in `src/components`
+* Edit projects in `src/data/projects.ts` and other content in `src/components`
+* Project screenshots are served as `public/projects/<name>.webp` (1600px) and `<name>-800.webp`
+* Replace `public/Risu_Raj_Resume.pdf` to update the resume
 
 ---
 

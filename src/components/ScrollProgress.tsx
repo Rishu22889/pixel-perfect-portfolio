@@ -1,24 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useScroll } from 'motion/react';
+import * as m from 'motion/react-m';
 
 export const ScrollProgress = () => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const updateProgress = () => {
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrolled = window.scrollY;
-      const progress = scrollHeight > 0 ? (scrolled / scrollHeight) * 100 : 0;
-      setProgress(progress);
-    };
-
-    window.addEventListener('scroll', updateProgress);
-    return () => window.removeEventListener('scroll', updateProgress);
-  }, []);
-
+  const { scrollYProgress } = useScroll();
   return (
-    <div
-      className="scroll-progress"
-      style={{ width: `${progress}%` }}
+    <m.div
+      aria-hidden="true"
+      className="spectral fixed inset-x-0 top-0 z-[60] h-0.5 origin-left"
+      style={{ scaleX: scrollYProgress }}
     />
   );
 };

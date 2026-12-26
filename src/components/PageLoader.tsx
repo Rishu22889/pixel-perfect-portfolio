@@ -1,24 +1,12 @@
-import { useEffect, useState } from 'react';
+const levels = [5, 14, 9, 22, 12, 18, 7, 24, 15, 8, 19, 11, 6];
 
-export const PageLoader = () => {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!isLoading) return null;
-
-  return (
-    <div className="fixed inset-0 z-[100] bg-background flex items-center justify-center">
-      <div className="relative">
-        <div className="w-16 h-16 border-4 border-primary/20 rounded-full" />
-        <div className="absolute top-0 left-0 w-16 h-16 border-4 border-transparent border-t-primary rounded-full animate-spin" />
-      </div>
+/** A CSS-only curtain. It never blocks input and lifts on its own. */
+export const PageLoader = () => (
+  <div className="loader screen" aria-hidden="true">
+    <div className="flex items-center gap-1.5">
+      {levels.map((level, i) => (
+        <span key={i} style={{ '--i': i, '--h': level / 16 } as React.CSSProperties} />
+      ))}
     </div>
-  );
-};
+  </div>
+);

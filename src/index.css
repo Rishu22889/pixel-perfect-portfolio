@@ -1,372 +1,465 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 96%;
+  /* .screen keeps a panel dark in both themes: the hero, the lab instruments and the mobile menu. */
+  :root,
+  .screen {
+    --background: 230 48% 5%;
+    --foreground: 224 60% 96%;
 
-    --card: 222 47% 9%;
-    --card-foreground: 210 40% 96%;
+    --card: 230 42% 8%;
+    --card-foreground: 224 60% 96%;
 
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 96%;
+    --popover: 230 42% 8%;
+    --popover-foreground: 224 60% 96%;
 
-    --primary: 173 80% 50%;
-    --primary-foreground: 222 47% 6%;
+    --primary: 224 100% 69%;
+    --primary-foreground: 230 60% 6%;
 
-    --secondary: 222 47% 14%;
-    --secondary-foreground: 210 40% 96%;
+    --secondary: 229 34% 13%;
+    --secondary-foreground: 224 60% 96%;
 
-    --muted: 222 30% 18%;
-    --muted-foreground: 215 20% 55%;
+    --muted: 229 28% 16%;
+    --muted-foreground: 226 24% 70%;
 
-    --accent: 270 60% 60%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 189 90% 62%;
+    --accent-foreground: 230 60% 6%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 354 90% 68%;
+    --destructive-foreground: 230 60% 6%;
 
-    --border: 222 30% 18%;
-    --input: 222 30% 18%;
-    --ring: 173 80% 50%;
+    --border: 228 28% 20%;
+    --input: 228 24% 34%;
+    --ring: 189 90% 62%;
 
-    --radius: 0.75rem;
+    --radius: 0.25rem;
 
-    /* Custom portfolio variables */
-    --gradient-primary: linear-gradient(135deg, hsl(173 80% 50%) 0%, hsl(200 80% 55%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(270 60% 60%) 0%, hsl(300 60% 55%) 100%);
-    --gradient-card: linear-gradient(135deg, hsl(222 47% 11% / 0.8) 0%, hsl(222 47% 8% / 0.9) 100%);
-    --glass-bg: hsl(222 47% 11% / 0.7);
-    --glass-border: hsl(222 30% 25% / 0.5);
-    --shadow-glow: 0 0 40px hsl(173 80% 50% / 0.15);
-    --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.3);
+    --tone-ink: 230 48% 5%;
+    --tone-violet: 254 46% 8%;
+    --tone-deep: 216 62% 7%;
+    --grid-line: 224 60% 80% / 0.055;
+    --grid-lit: 224 100% 74% / 0.3;
   }
 
-  .light {
-    --background: 0 0% 98%;
-    --foreground: 222 47% 11%;
+  .light:not(.screen) {
+    --background: 222 44% 96%;
+    --foreground: 230 46% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 230 46% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 230 46% 11%;
 
-    --primary: 173 80% 40%;
+    --primary: 228 82% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 222 38% 91%;
+    --secondary-foreground: 230 46% 11%;
 
-    --muted: 210 40% 94%;
-    --muted-foreground: 215 20% 45%;
+    --muted: 222 34% 89%;
+    --muted-foreground: 228 18% 36%;
 
-    --accent: 270 60% 50%;
+    --accent: 262 62% 48%;
     --accent-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 173 80% 40%;
+    --destructive: 354 72% 42%;
+    --destructive-foreground: 0 0% 100%;
 
-    --glass-bg: hsl(0 0% 100% / 0.8);
-    --glass-border: hsl(214 32% 85% / 0.5);
-    --shadow-glow: 0 0 40px hsl(173 80% 40% / 0.1);
-    --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.1);
+    --border: 224 26% 82%;
+    --input: 226 16% 52%;
+    --ring: 228 82% 50%;
+
+    --tone-ink: 222 44% 96%;
+    --tone-violet: 252 50% 95%;
+    --tone-deep: 208 52% 94%;
+    --grid-line: 228 50% 30% / 0.06;
+    --grid-lit: 228 82% 50% / 0.22;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+    background: hsl(var(--background));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', sans-serif;
+    @apply font-sans text-foreground antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-x: clip;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+  .screen {
+    color: hsl(var(--foreground));
+    background: hsl(var(--background));
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 4px;
   }
 }
 
 @layer components {
-  .glass-card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--shadow-card);
+  .wrap {
+    @apply mx-auto w-full max-w-[1480px] px-5 sm:px-8 lg:px-12;
   }
 
-  .gradient-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* Display type runs on Anek's width axis: wide at rest, wider when touched. */
+  .display {
+    font-weight: 650;
+    font-stretch: 118%;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
-  .gradient-border {
-    position: relative;
-    background: var(--gradient-card);
-    border-radius: var(--radius);
+  .section-title {
+    @apply display;
+    font-size: clamp(2.5rem, 7vw, 6.25rem);
   }
 
-  .gradient-border::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: var(--gradient-primary);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0.5;
-    transition: opacity 0.3s ease;
+  .lead {
+    @apply text-lg text-muted-foreground md:text-xl;
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
-  .gradient-border:hover::before {
-    opacity: 1;
+  .stretchy {
+    transition: font-stretch 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s;
   }
 
-  .glow-effect {
-    box-shadow: var(--shadow-glow);
-  }
-
-  .nav-link {
-    @apply relative text-muted-foreground hover:text-foreground transition-colors duration-300;
-  }
-
-  .nav-link::after {
-    content: '';
-    @apply absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300;
-  }
-
-  .nav-link:hover::after,
-  .nav-link.active::after {
-    @apply w-full;
-  }
-
-  .nav-link.active {
+  .group:hover .stretchy,
+  .group:focus-visible .stretchy {
+    font-stretch: 125%;
     @apply text-primary;
   }
 
+  .btn {
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded px-6 font-semibold;
+    isolation: isolate;
+    transition: color 0.3s, border-color 0.3s;
+  }
+
+  /* The fill rises from below, like a level meter. */
+  .btn::before {
+    content: "";
+    @apply absolute inset-0 -z-10;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .btn:hover::before {
+    transform: scaleY(1);
+  }
+
   .btn-primary {
-    @apply relative overflow-hidden px-6 py-3 rounded-lg font-medium text-primary-foreground transition-all duration-300;
-    background: var(--gradient-primary);
+    @apply btn bg-primary text-primary-foreground;
   }
 
   .btn-primary::before {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
-    background: linear-gradient(135deg, hsl(173 80% 60%) 0%, hsl(200 80% 65%) 100%);
+    background: hsl(var(--accent));
   }
 
-  .btn-primary:hover::before {
-    @apply opacity-100;
-  }
-
-  .btn-primary span {
-    @apply relative z-10;
+  .btn-primary:hover {
+    @apply text-accent-foreground;
   }
 
   .btn-outline {
-    @apply px-6 py-3 rounded-lg font-medium border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300;
+    @apply btn border border-input text-foreground;
   }
 
-  .skill-card {
-    @apply glass-card rounded-xl p-6 transition-all duration-300 hover:translate-y-[-4px];
+  .btn-outline::before {
+    background: hsl(var(--foreground));
   }
 
-  .skill-card:hover {
-    box-shadow: var(--shadow-glow);
+  .btn-outline:hover {
+    border-color: hsl(var(--foreground));
+    color: hsl(var(--background));
   }
 
-  .project-card {
-    @apply glass-card rounded-xl overflow-hidden transition-all duration-500;
+  .link {
+    @apply inline-flex min-h-11 items-center gap-2 font-semibold;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 100% 1px no-repeat;
+    transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s;
   }
 
-  .project-card:hover {
-    @apply translate-y-[-8px];
-    box-shadow: var(--shadow-glow);
+  .link:hover {
+    @apply text-primary;
+    animation: redraw 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .timeline-item {
-    @apply relative pl-8 pb-8 border-l border-border last:pb-0;
+  .icon-btn {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded border border-transparent text-muted-foreground transition-colors duration-200 hover:border-input hover:text-foreground;
   }
 
-  .timeline-item::before {
-    content: '';
-    @apply absolute left-[-5px] top-1 w-[10px] h-[10px] rounded-full bg-primary;
-  }
-
-  .section-heading {
-    @apply text-3xl md:text-4xl font-bold mb-4;
-  }
-
-  .section-subheading {
-    @apply text-muted-foreground text-lg mb-12 max-w-2xl;
+  .spectral {
+    background: linear-gradient(90deg, hsl(254 80% 62%), hsl(224 100% 66%) 40%, hsl(189 90% 60%) 75%, hsl(190 100% 94%));
   }
 }
 
-@layer utilities {
-  .animate-fade-up {
-    animation: fadeUp 0.6s ease-out forwards;
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.6s ease-out forwards;
-  }
-
-  .animate-slide-in-left {
-    animation: slideInLeft 0.6s ease-out forwards;
-  }
-
-  .animate-slide-in-right {
-    animation: slideInRight 0.6s ease-out forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.4s ease-out forwards;
-  }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  .animate-pulse-glow {
-    animation: pulseGlow 2s ease-in-out infinite;
-  }
-
-  .delay-100 { animation-delay: 100ms; }
-  .delay-200 { animation-delay: 200ms; }
-  .delay-300 { animation-delay: 300ms; }
-  .delay-400 { animation-delay: 400ms; }
-  .delay-500 { animation-delay: 500ms; }
-}
-
-@keyframes fadeUp {
+@keyframes redraw {
   from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    background-size: 0 1px;
   }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* ---------- Page backdrop ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: hsl(var(--tone-ink));
+  transition: background-color 0.9s ease;
 }
 
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+[data-section="projects"] .backdrop,
+[data-section="achievements"] .backdrop {
+  background-color: hsl(var(--tone-violet));
 }
 
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+[data-section="lab"] .backdrop,
+[data-section="contact"] .backdrop {
+  background-color: hsl(var(--tone-deep));
 }
 
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.grid-lines {
+  background-image: linear-gradient(hsl(var(--line)) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--line)) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-20px); }
+.noise {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .65 0 0 0 0 .8 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 20px hsl(173 80% 50% / 0.3); }
-  50% { box-shadow: 0 0 40px hsl(173 80% 50% / 0.6); }
-}
+/* ---------- Text masks ---------- */
 
-@keyframes typing {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-@keyframes blink {
-  0%, 100% { border-color: transparent; }
-  50% { border-color: hsl(173 80% 50%); }
-}
-
-.typing-effect {
+/* Extra room inside the mask so descenders are not cut. */
+.mask {
+  display: inline-block;
   overflow: hidden;
-  white-space: nowrap;
-  border-right: 3px solid hsl(173 80% 50%);
-  animation: typing 3s steps(30) forwards, blink 0.8s step-end infinite;
+  vertical-align: top;
+  padding: 0.12em 0.06em 0.18em;
+  margin: -0.12em -0.06em -0.18em;
 }
 
-/* Scroll Progress Indicator */
-.scroll-progress {
-  @apply fixed top-0 left-0 h-1 z-50;
-  background: var(--gradient-primary);
-  transform-origin: left;
+.mask > span {
+  display: inline-block;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+/* ---------- Hero ---------- */
+
+.hero-name {
+  font-size: clamp(4.6rem, 25vw, 9rem);
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
 }
 
-::-webkit-scrollbar-track {
-  @apply bg-background;
+@media (min-width: 768px) {
+  .hero-name {
+    font-size: min(17.5vw, 36svh);
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-muted rounded-full;
+/* Shown until the 3D scene is ready, and kept when WebGL is missing. */
+.hero-fallback {
+  background: radial-gradient(60% 34% at 58% 40%, hsl(224 100% 50% / 0.22), transparent 70%),
+    radial-gradient(34% 22% at 72% 36%, hsl(189 90% 60% / 0.14), transparent 70%);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name .mask > span {
+    animation: letter-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.45s + var(--i) * 0.055s);
+  }
+
+  .hero-in {
+    animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.95s + var(--i, 0) * 0.09s);
+  }
+
+  .scroll-cue {
+    animation: cue 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
 }
 
-
-.img-wrapper {
-  width: 280px;
-  overflow: hidden;
-  border-radius: 50%;
+@keyframes letter-in {
+  from {
+    transform: translateY(108%);
+  }
 }
 
-.zoom-img {
-  width: 100%;
-  transition: transform 0.4s ease;
+/* Changing width costs a layout per frame, so phones only get the rise. */
+@media (min-width: 768px) {
+  @keyframes letter-in {
+    from {
+      transform: translateY(108%);
+      font-stretch: 75%;
+    }
+  }
 }
 
-.img-wrapper:hover .zoom-img {
-  transform: scale(10);
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* ---------- Loader: a flat line finds a signal, then the curtain lifts ---------- */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: hsl(var(--background));
+  animation: curtain 0.55s cubic-bezier(0.7, 0, 0.2, 1) 0.5s forwards;
+}
+
+.loader span {
+  width: 3px;
+  height: 44px;
+  border-radius: 2px;
+  background: hsl(var(--primary));
+  transform: scaleY(0.06);
+  animation: meter 0.5s ease-in-out both;
+  animation-delay: calc(var(--i) * 0.025s);
+}
+
+@keyframes curtain {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+
+@keyframes meter {
+  50% {
+    transform: scaleY(var(--h));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+}
+
+/* ---------- Overlays (mobile menu, case study) ---------- */
+
+.sheet[data-state="open"] {
+  animation: sheet-in 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet[data-state="closed"] {
+  animation: sheet-out 0.35s cubic-bezier(0.7, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes sheet-in {
+  from {
+    clip-path: inset(var(--from, 100% 0 0 0));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sheet-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(var(--from, 100% 0 0 0));
+  }
+}
+
+.sheet[data-state="open"] .sheet-item {
+  animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.12s + var(--i, 0) * 0.045s);
+}
+
+/* ---------- Signals travelling along lines ---------- */
+
+.loom path {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.1);
+  stroke-width: 1;
+  transition: stroke 0.25s;
+}
+
+.loom path[data-on="true"] {
+  stroke: hsl(var(--primary));
+  stroke-width: 1.75;
+  stroke-dasharray: 1;
+  animation: draw 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

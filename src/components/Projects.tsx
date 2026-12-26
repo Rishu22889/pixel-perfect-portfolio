@@ -1,619 +1,342 @@
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { useState } from "react";
-import { ExternalLink, Github, Folder, MoreVertical, X } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { useMotionValue, useSpring } from 'motion/react';
+import * as m from 'motion/react-m';
+import { DotFigure } from './DotFigure';
+import { ProjectImage } from './ProjectImage';
+import { ProjectLinks } from './ProjectLinks';
+import { SplitText } from './SplitText';
+import { StreamFigure } from './StreamFigure';
+import { projectById, projects, type Project } from '@/data/projects';
+import { gsap, MOTION_OK } from '@/lib/gsap';
+import { DURATION } from '@/lib/speech';
+import { cn } from '@/lib/utils';
 
-/* ===================== DATA ===================== */
+interface OpenProps {
+  onOpen: (id: string) => void;
+}
 
-const projects = [
+const pick = (...ids: string[]) => ids.map((id) => projectById(id)!);
+
+const lead = projectById('sarvavaani')!;
+const scenes = pick('object', 'vlm', 'receipt', 'warranty');
+const gallery = pick('amazon', 'grid07', 'brain', 'mospi', 'agenthire');
+const others = projects.filter((p) => !p.featured);
+
+const chapters = [
   {
-    title: "SarvaVaani – Real-Time Hindi-to-English Speech Translation",
-    image: "/projects/sarvavaani.png",
-    description:
-      "Inter IIT Tech Meet 15.0 (High Prep, Sarvam AI): a streaming speech-to-speech model that hears Hindi, including Hindi-English code-mixing, and speaks English while the Hindi is still arriving. Built BharatBoli, a 200-hour Hindi speech dataset (16K clips, 180K sentences, 17 licensed sources) with a pipeline of quality checks, speaker diarization, language ID, multi-model ASR voting (WER 6.91), word-level alignment and LLM translation. Generated 16K training pairs of TTS English speech timed word by word after the aligned Hindi. Fully fine-tuned the 3.1B-parameter Hibiki-Zero model on H100 GPUs with supervised fine-tuning, then GRPO reinforcement learning with BLEU and latency rewards. Raised intent accuracy from 54.4% to 66.5% and entity accuracy from 67.3% to 71.9%, and cut latency by 31% (4.42 s to 3.05 s), confirmed with paired bootstrap 95% confidence intervals. Deployed as an offline WebSocket streaming server in a container that passed the organizers' submission check.",
-    tech: [
-      "PyTorch",
-      "Hugging Face",
-      "Hibiki-Zero",
-      "GRPO",
-      "Slurm",
-      "Docker"
-    ],
-    featured: true,
-    links: [],
+    title: 'Hear',
+    text: 'A streaming model hears Hindi, including Hindi-English code-mixing, and speaks English while the Hindi is still arriving.',
   },
   {
-    title: "Remote-Sensing Image Captioning with VLMs",
-    image: "/projects/vlm_captioning.png",
-    description:
-      "Fine-tuned the Qwen2.5-VL-3B vision-language model with LoRA (11.3M trainable parameters, 0.3% of the model) to caption 20,264 satellite and aerial images from VRSBench, using 12.7 GB per GPU instead of the 60 GB needed for full fine-tuning. Ran 6 controlled ablations on adapter placement, resolution, learning-rate schedule and gradient accumulation. Scaled training to 2 GPUs with PyTorch DDP and FP16 mixed precision for near-linear 2x throughput (full dataset in 136 minutes). Improved BLEU-4 by 14% and BERT-BLEU-4 from 0.669 to 0.686 on 1,000 held-out images, confirmed with paired bootstrap 95% confidence intervals; MBR decoding beat greedy and beam search.",
-    tech: [
-      "PyTorch",
-      "Hugging Face",
-      "Qwen2.5-VL",
-      "LoRA",
-      "DDP",
-      "FP16"
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/TASK-01-IMAGE-CAPTIONING",
-        icon: Github,
-      },
-    ],
+    title: 'Teach',
+    text: 'BharatBoli, a 200-hour Hindi dataset from 17 licensed sources, and 16K training pairs timed word by word after the aligned Hindi.',
   },
   {
-    title: "Text-Driven Object Removal & Replacement on CPU",
-    image: "/projects/object_editing.png",
-    description:
-      "CPU-only image-editing pipeline that removes or replaces objects from a plain-English instruction, chaining LLM parsing (Qwen2.5-0.5B, 4-bit), detection (YOLOv8n-seg, YOLO-World), segmentation (MobileSAM), inpainting (MI-GAN) and generation (Stable Diffusion 1.5). Object removal runs in 1.8 seconds with 33.5 MB of weights after benchmarking classical, GAN and diffusion inpainting. Object replacement is 5x faster (449 s to 88 s) with LCM-LoRA and TAESD. A YOLO-World fallback raised grounding accuracy from 3/10 to 8/10, and a deterministic alias layer raised object-class accuracy from 19/26 to 26/26. Packaged as a CLI and Python API with pytest tests.",
-    tech: [
-      "PyTorch",
-      "YOLOv8",
-      "MobileSAM",
-      "Stable Diffusion",
-      "ONNX Runtime",
-      "OpenCV"
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/TASK-02-OBJECT-EDITING",
-        icon: Github,
-      },
-    ],
+    title: 'Train',
+    text: 'The 3.1B-parameter Hibiki-Zero model, fully fine-tuned on H100 GPUs, then GRPO with BLEU and latency rewards.',
   },
   {
-    title: "Receipt Reader & Expense Auto-Approval",
-    image: "/projects/receipt_reader.png",
-    description:
-      "Reads expense-claim receipt photos with a combined PaddleOCR-VL + Tesseract reader, then auditable rules decide approve or review with reason codes; the model never approves money on its own. Found 25 past claims (₹14,283) that policy says should have been stopped, and duplicate-bill matching on vendor + bill number found 28 re-claimed bills where image hashing found 4. Detects pen-altered totals from the bill's own arithmetic and treats prompt-injection stamps as data. On a chronological holdout: amount 95%, bill number 95%, vendor 98%, with uncertain fields left blank and sent to a person. Cut VLM inference from ~180 s to ~3 s per receipt by fixing a disabled KV cache. FastAPI service with 120 automated tests.",
-    tech: [
-      "Python",
-      "PaddleOCR-VL",
-      "Tesseract",
-      "FastAPI",
-      "pytest"
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/receipts-reader",
-        icon: Github,
-      },
-    ],
-  },
-  {
-    title: "Warranty-Fraud Review Queue",
-    image: "/projects/warranty_fraud.png",
-    description:
-      "Ranks warranty claims for a 40-a-month investigation desk, with a human in the loop and no automatic rejection. Validated walk-forward with a 30-day label lag: caught 37 of 59 known frauds with 40 reviews a month in historical replay. Linked a jump in small-claim fraud (0.54% to 3.23%) to an auto-approval policy change, and recommended 36 ranked + 4 random reviews so the desk also finds patterns the model misses. Optimised for precision@40 and rupee impact rather than accuracy, since a model that flags nothing scores 98.7%. Served through FastAPI.",
-    tech: [
-      "Python",
-      "scikit-learn",
-      "Pandas",
-      "FastAPI"
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/Kestrel-Home-Model",
-        icon: Github,
-      },
-    ],
-  },
-  {
-    title: "Amazon Product Price Prediction",
-    image: "/projects/amazon.png",
-    description:
-      "End-to-end multimodal machine learning system that predicts Amazon product prices using textual, categorical, and image features from 75,000+ products. Built with Python and PyTorch, leveraging TF-IDF, EfficientNet image embeddings, and gradient boosting models with a weighted ensemble for accurate price estimation through an interactive web application.",
-    tech: [
-      "Python",
-      "PyTorch",
-      "LightGBM",
-      "CatBoost",
-      "TF-IDF",
-      "OpenCV"
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/amazon_ml_challenge_25",
-        icon: Github,
-      },
-      {
-        label: "Live Demo",
-        url: "https://amazon-ml-challenge-25.vercel.app",
-        icon: ExternalLink,
-      },
-      {
-        label: "Backend",
-        url: "https://amazon-price-predictor-api-309171150964.asia-south1.run.app",
-        icon: ExternalLink,
-      }
-    ],
-  },
-  {
-    title: "Grid07 – Enterprise Knowledge Graph Agent",
-    image: "/projects/grid07.png",
-    description:
-      "Enterprise search and AI agent platform that retrieves, analyzes, and answers questions over structured knowledge graphs and enterprise documents. Built using Python, FastAPI, and Neo4j with hybrid semantic search, intelligent retrieval, and an interactive web interface for efficient knowledge discovery.",
-    tech: [
-      "Python",
-      "FastAPI",
-      "Knowledge Graph",
-      "LLM",
-      "RAG",
-      "Docker"
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/grid07_ai",
-        icon: Github,
-      },
-      {
-        label: "Web Link",
-        url: "https://grid07ai.vercel.app",
-        icon: ExternalLink,
-      },
-    ],
-  },
-  {
-    title: "MRI Brain Tumor Detection System",
-    image: "/projects/brain_tumor.png",
-    description:
-      "Deep learning-based MRI brain tumor classification system using ResNet-18 (transfer learning) built with PyTorch. Classifies 4 classes — Glioma, Meningioma, Pituitary Tumor, and No Tumor — and provides confidence percentage for predictions. Deployed as an interactive Streamlit web application.",
-    tech: ["Python", "PyTorch", "CNN", "ResNet-18", "Streamlit"],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/brain_tumor_classifier/",
-        icon: Github,
-      },
-      {
-        label: "Web Link",
-        url: "https://brain-tumor-classifier-736634190695.asia-south1.run.app",
-        icon: ExternalLink,
-      },
-    ],
-  },
-  {
-    title: "MoSPI Scraper + LLaMA-Powered RAG Chatbot",
-    image: "/projects/mospi_rag.png",
-    description:
-      "Built an end-to-end data pipeline and RAG-based chatbot system for MoSPI publications. Implemented an incremental web scraper with SHA-256 fingerprinting to avoid duplicate ingestion, followed by ETL processing of HTML and PDFs using BeautifulSoup and pdfplumber. Developed a LLaMA 3-powered chatbot with FAISS vector search and FastAPI backend, containerized with Docker for scalable deployment.",
-    tech: [
-      "Python",
-      "FastAPI",
-      "LLaMA 3",
-      "FAISS",
-      "RAG",
-      "BeautifulSoup",
-      "pdfplumber",
-      "SQLite",
-      "Docker",
-    ],
-    featured: true,
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/mospi",
-        icon: Github,
-      },
-    ],
-  },
-  {
-    title: "AI Driver Monitoring System",
-    image: "/projects/driver_monitoring.png",
-    description:
-      "Real-time AI-powered driver monitoring system that analyzes fatigue, distraction, and emotion using computer vision. Built with OpenCV and CNN models in PyTorch, integrated with FastAPI backend and Streamlit dashboard. Calculates dynamic risk levels using mathematical scoring logic and visualizes real-time analytics with PostgreSQL-backed data updates and live charts.",
-    tech: [
-      "Python",
-      "OpenCV",
-      "PyTorch",
-      "CNN",
-      "FastAPI",
-      "Streamlit",
-      "MobileNetV2"
-    ],
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/driver_monitoring_system/",
-        icon: Github,
-      },
-    ],
-  },
-  {
-    title: "AgentHire",
-    image: "/projects/agenthire.png",
-    description:
-      "AI-powered job application automation platform that analyzes job descriptions, matches resumes, and assists in applying to relevant roles.",
-    tech: ["Python", "FastAPI", "AI APIs", "React"],
-    featured: true,
-    links: [
-      {
-        label: "Web App",
-        url: "https://agenthire-ten.vercel.app",
-        icon: ExternalLink,
-      },
-      {
-        label: "Backend API",
-        url: "https://agent-hire-backend.onrender.com",
-        icon: ExternalLink,
-      },
-      {
-        label: "Backend Code",
-        url: "https://github.com/Rishu22889/agenthire-backend",
-        icon: Github,
-      },
-      {
-        label: "Sandbox",
-        url: "https://agent-hire-sandbox.onrender.com",
-        icon: ExternalLink,
-      },
-    ],
-  },
-  {
-    title: "Placement Prediction System",
-    description:
-      "End-to-end machine learning web application that predicts student placement outcomes using a Random Forest model based on academic and skill-related features.",
-    tech: ["Python", "Scikit-learn", "Random Forest", "Flask"],
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/ML/tree/main/Projects/Student_Placement",
-        icon: Github,
-      },
-      {
-        label: "Live Demo",
-        url: "https://ml-dfgy.onrender.com/",
-        icon: ExternalLink,
-      },
-    ],
-  },
-  {
-    title: "Email Spam Classifier",
-    description:
-      "Machine learning-based spam detection system using TF-IDF feature extraction and probabilistic models.",
-    tech: ["Python", "NLP", "Scikit-learn", "TF-IDF"],
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/email_spam_classifier",
-        icon: Github,
-      },
-      {
-        label: "Live Demo",
-        url: "https://email-spam-classifier-7pct.onrender.com",
-        icon: ExternalLink,
-      },
-    ],
-  },
-  {
-    title: "ML Models From Scratch",
-    description:
-      "Implemented core machine learning algorithms from scratch using NumPy to deeply understand mathematical foundations.",
-    tech: ["Python", "NumPy", "Linear Regression", "Decision Trees"],
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/ML/tree/main/ML_from_Scratch",
-        icon: Github,
-      },
-    ],
-  },
-  {
-    title: "Anomaly Detection System",
-    description:
-      "Unsupervised learning project to detect anomalies in structured datasets using statistical methods.",
-    tech: ["Python", "Unsupervised ML", "NumPy"],
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/ML/tree/main/ML_from_Scratch/AnomalyDetection",
-        icon: Github,
-      },
-    ],
-  },
-  {
-    title: "Codeforces Problem Finder",
-    description:
-      "Web utility that helps competitive programmers discover Codeforces problems based on rating and tags.",
-    tech: ["JavaScript", "APIs", "Web Scraping"],
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/codeforces-problem-finder",
-        icon: Github,
-      },
-    ],
+    title: 'Measure',
+    text: 'Latency 4.42 s to 3.05 s. Intent accuracy 54.4% to 66.5%. Entity accuracy 67.3% to 71.9%.',
   },
 ];
 
-/* ===================== THREE DOT MENU ===================== */
+const CaseButton = ({ project, onOpen }: OpenProps & { project: Project }) => (
+  <button onClick={() => onOpen(project.id)} className="link">
+    Read the case study
+    <ArrowRight size={17} aria-hidden="true" />
+    <span className="sr-only">for {project.name}</span>
+  </button>
+);
 
-const ProjectMenu = ({ links, onClick }: { links: any[]; onClick?: (e: React.MouseEvent) => void }) => {
-  const [open, setOpen] = useState(false);
+/** The flagship project. Scrolling is the playhead: Hindi arrives, English follows. */
+const Lead = ({ onOpen }: OpenProps) => {
+  const track = useRef<HTMLDivElement>(null);
+  const [time, setTime] = useState(DURATION);
+
+  useLayoutEffect(() => {
+    const mm = gsap.matchMedia();
+    const play = (start: string, end: string) =>
+      gsap.fromTo(
+        {},
+        {},
+        {
+          scrollTrigger: {
+            trigger: track.current,
+            start,
+            end,
+            onUpdate: ({ progress }) => setTime(Math.round(progress * DURATION * 20) / 20),
+            onRefresh: ({ progress }) => setTime(Math.round(progress * DURATION * 20) / 20),
+          },
+        }
+      );
+    mm.add(`${MOTION_OK} and (min-width: 768px) and (min-height: 700px)`, () => void play('top top', 'bottom bottom'));
+    mm.add(`${MOTION_OK} and (max-width: 767px), ${MOTION_OK} and (max-height: 699px)`, () => void play('top 60%', 'bottom 90%'));
+    return () => mm.revert();
+  }, []);
+
+  const chapter = Math.min(chapters.length - 1, Math.floor((time / DURATION) * chapters.length));
 
   return (
-    <div className="relative">
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((v) => !v);
-          onClick?.(e);
-        }}
-        className="p-2 rounded-full hover:bg-primary/10 transition"
-        aria-label="Project links"
-      >
-        <MoreVertical size={18} />
-      </button>
-
-      {open && (
-        <div
-          className="absolute right-0 mt-2 w-56 rounded-lg border bg-background shadow-lg z-50"
-          onMouseLeave={() => setOpen(false)}
-        >
-          {links.map((link) => {
-            const Icon = link.icon;
-            return (
-              <a
-                key={link.label}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-primary/10 transition"
-              >
-                <Icon size={14} />
-                {link.label}
-              </a>
-            );
-          })}
+    <div ref={track} className="relative tall:h-[260vh]">
+      <article className="wrap flex flex-col justify-center py-12 tall:sticky tall:top-0 tall:h-screen tall:pt-20">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <h3 className="display text-[clamp(2.6rem,7.5vw,7rem)]">{lead.name}</h3>
+          <p className="max-w-[44ch] text-lg text-muted-foreground lg:pb-2">
+            Real-time Hindi-to-English speech translation, built for Inter IIT Tech Meet 15.0 (High Prep, Sarvam AI).{' '}
+            <strong className="font-semibold text-foreground">Silver medal, 2nd of 23 IITs.</strong>
+          </p>
         </div>
-      )}
+
+        <div className="mt-8 md:mt-10">
+          <StreamFigure time={time} />
+        </div>
+
+        <ol className="mt-10 grid gap-x-8 gap-y-7 md:grid-cols-4">
+          {chapters.map((c, i) => (
+            <li
+              key={c.title}
+              className={cn('border-t-2 pt-4 transition-colors duration-500', i <= chapter ? 'border-accent' : 'border-border')}
+            >
+              <h4 className="text-xl font-semibold tracking-tight">{c.title}</h4>
+              <p className="mt-1.5 text-[0.98rem] leading-snug text-muted-foreground">{c.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4">
+          <CaseButton project={lead} onOpen={onOpen} />
+        </div>
+      </article>
     </div>
   );
 };
 
-/* ===================== PROJECT MODAL ===================== */
-
-const ProjectModal = ({ project, open, onClose }: { project: any; open: boolean; onClose: () => void }) => {
-  if (!project) return null;
-
-  return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-display gradient-text">
-            {project.title}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-6">
-          {/* Image */}
-          {project.image && (
-            <div className="relative h-64 rounded-lg overflow-hidden">
-              <img
-                src={project.image}
-                alt={project.title}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-
-          {/* Description */}
-          <div>
-            <h3 className="font-semibold text-lg mb-2">About This Project</h3>
-            <p className="text-muted-foreground leading-relaxed">
-              {project.description}
-            </p>
-          </div>
-
-          {/* Technologies */}
-          <div>
-            <h3 className="font-semibold text-lg mb-3">Technologies Used</h3>
-            <div className="flex flex-wrap gap-2">
-              {project.tech.map((tech: string) => (
-                <span
-                  key={tech}
-                  className="px-4 py-2 text-sm font-medium bg-primary/10 text-primary rounded-lg"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Links */}
-          {project.links.length > 0 && (
-          <div>
-            <h3 className="font-semibold text-lg mb-3">Project Links</h3>
-            <div className="flex flex-wrap gap-3">
-              {project.links.map((link: any) => {
-                const Icon = link.icon;
-                return (
-                  <a
-                    key={link.label}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/20 hover:bg-primary/10 transition-colors"
-                  >
-                    <Icon size={16} />
-                    <span className="text-sm font-medium">{link.label}</span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-/* ===================== MAIN COMPONENT ===================== */
-
-export const Projects = () => {
-  const { ref, isVisible } = useScrollReveal();
-  const [selectedProject, setSelectedProject] = useState<any>(null);
-  const [modalOpen, setModalOpen] = useState(false);
-
-  const featuredProjects = projects.filter((p) => p.featured);
-  const otherProjects = projects.filter((p) => !p.featured);
-
-  const handleProjectClick = (project: any) => {
-    setSelectedProject(project);
-    setModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setModalOpen(false);
-    setTimeout(() => setSelectedProject(null), 200);
-  };
-
-  return (
-    <section id="projects" className="py-20 md:py-32">
-      <div className="container mx-auto px-6">
-        <div
-          ref={ref}
-          className={`transition-all duration-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          {/* Header */}
-          <div className="text-center mb-16">
-            <h2 className="section-heading">
-              Featured <span className="gradient-text">Projects</span>
-            </h2>
-            <p className="section-subheading mx-auto">
-              A selection of projects that showcase my skills and passion
-            </p>
-          </div>
-
-          {/* Featured Projects */}
-          <div className="grid lg:grid-cols-3 gap-8 mb-20">
-            {featuredProjects.map((project, index) => (
-              <div
-                key={project.title}
-                onClick={() => handleProjectClick(project)}
-                className={`project-card group overflow-hidden transition-all duration-500 cursor-pointer ${
-                  isVisible
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-10"
-                }`}
-                style={{ transitionDelay: `${index * 150}ms` }}
-              >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden">
-                  {project.image ? (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="h-full flex items-center justify-center bg-primary/10">
-                      <Folder size={40} className="text-primary/50" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/30 to-transparent" />
-                </div>
-
-                {/* Content */}
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-display font-semibold text-lg group-hover:text-primary transition-colors">
-                      {project.title}
-                    </h3>
-                    {project.links.length > 0 && <ProjectMenu links={project.links} onClick={(e) => e.stopPropagation()} />}
-                  </div>
-
-                  <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
-                    {project.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2">
-                    {project.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Other Projects */}
-          <h3 className="font-display font-semibold text-xl text-center mb-8">
-            Other Noteworthy Projects
-          </h3>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {otherProjects.map((project, index) => (
-              <div
-                key={project.title}
-                onClick={() => handleProjectClick(project)}
-                className={`skill-card group transition-all duration-500 cursor-pointer ${
-                  isVisible
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-10"
-                }`}
-                style={{ transitionDelay: `${450 + index * 100}ms` }}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <Folder className="text-primary" size={32} />
-                  {project.links.length > 0 && <ProjectMenu links={project.links} onClick={(e) => e.stopPropagation()} />}
-                </div>
-
-                <h4 className="font-display font-semibold mb-2 group-hover:text-primary transition-colors">
-                  {project.title}
-                </h4>
-
-                <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2">
-                  {project.tech.slice(0, 3).map((tech) => (
-                    <span key={tech} className="text-xs text-muted-foreground">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Project Modal */}
-        <ProjectModal
-          project={selectedProject}
-          open={modalOpen}
-          onClose={handleCloseModal}
-        />
+const Stats = ({ project, className }: { project: Project; className?: string }) => (
+  <dl className={className}>
+    {project.stats?.map((stat) => (
+      <div key={stat.label} className="flex flex-col-reverse justify-end">
+        <dt className="mt-1 max-w-[26ch] leading-snug text-muted-foreground">{stat.label}</dt>
+        <dd className="text-4xl font-bold tracking-tight md:text-5xl" style={{ fontStretch: '110%' }}>
+          {stat.value}
+        </dd>
       </div>
-    </section>
+    ))}
+  </dl>
+);
+
+const Tech = ({ tech }: { tech: string[] }) => <p className="text-muted-foreground">{tech.join(', ')}</p>;
+
+const PreviewButton = ({
+  project,
+  onOpen,
+  sizes,
+  className,
+  imageClass = 'h-full w-full object-cover object-top',
+}: OpenProps & { project: Project; sizes: string; className?: string; imageClass?: string }) => (
+  <button
+    onClick={() => onOpen(project.id)}
+    data-cursor="Open case study"
+    aria-label={`Open the ${project.name} case study`}
+    className={cn('group/shot relative block w-full overflow-hidden bg-card text-left', className)}
+    data-clip
+  >
+    {/* Two layers: GSAP scales the outer one on entry, CSS scales the picture on hover. */}
+    <span data-settle className="block h-full w-full">
+      <ProjectImage
+        image={project.image!}
+        sizes={sizes}
+        className={cn('transition-transform duration-700 ease-out group-hover/shot:scale-[1.03]', imageClass)}
+      />
+    </span>
+  </button>
+);
+
+/** Full-bleed picture first. The before/after photos carry this one. */
+const WideScene = ({ project, onOpen }: OpenProps & { project: Project }) => (
+  <article>
+    <PreviewButton
+      project={project}
+      onOpen={onOpen}
+      sizes="100vw"
+      className="aspect-[16/9] md:aspect-[2.7/1]"
+      imageClass="h-full w-full object-cover object-bottom"
+    />
+    <div className="wrap mt-8 grid gap-8 md:mt-12 lg:grid-cols-12">
+      <div className="lg:col-span-7" data-reveal>
+        <h3 className="display text-[clamp(2.2rem,5.4vw,5rem)]">{project.name}</h3>
+        <p className="lead mt-5 max-w-[46ch]">{project.summary}</p>
+        <div className="mt-5 space-y-3">
+          <Tech tech={project.tech} />
+          <div className="flex flex-wrap gap-x-8">
+            <CaseButton project={project} onOpen={onOpen} />
+            <ProjectLinks links={project.links} project={project.name} />
+          </div>
+        </div>
+      </div>
+      <Stats project={project} className="grid gap-7 sm:grid-cols-3 lg:col-span-4 lg:col-start-9 lg:grid-cols-1" />
+    </div>
+  </article>
+);
+
+/** Picture runs off one edge of the screen, words and evidence sit on the other side. */
+const SideScene = ({ project, flip, onOpen }: OpenProps & { project: Project; flip: boolean }) => (
+  <article className={cn('grid items-center gap-10 lg:grid-cols-2 lg:gap-20', flip && 'lg:[&>*:first-child]:order-2')}>
+    <PreviewButton
+      project={project}
+      onOpen={onOpen}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      className="aspect-[16/10] lg:aspect-[5/4]"
+      imageClass={cn(
+        'h-full w-full object-cover object-top',
+        { vlm: 'lg:object-[18%_0]', receipt: 'lg:object-[88%_0]', warranty: 'lg:object-[52%_0]' }[project.id]
+      )}
+    />
+    <div className={cn('px-5 sm:px-8', flip ? 'lg:pl-12 lg:pr-0 2xl:pl-[max(3rem,calc((100vw-1480px)/2+3rem))]' : 'lg:pl-0 lg:pr-12')}>
+      <div data-reveal>
+        <h3 className="display text-[clamp(2.2rem,4.4vw,4.2rem)]">{project.name}</h3>
+        <p className="lead mt-5 max-w-[44ch]">{project.summary}</p>
+      </div>
+      {project.dots && (
+        <div className="mt-9 border-t pt-7" data-reveal>
+          <DotFigure {...project.dots} />
+        </div>
+      )}
+      <div className="mt-8 space-y-3" data-reveal>
+        <Tech tech={project.tech} />
+        <div className="flex flex-wrap gap-x-8">
+          <CaseButton project={project} onOpen={onOpen} />
+          <ProjectLinks links={project.links} project={project.name} />
+        </div>
+      </div>
+    </div>
+  </article>
+);
+
+const GalleryItem = ({ project, className, drift, onOpen }: OpenProps & { project: Project; className: string; drift: number }) => (
+  <article className={className}>
+    <div data-parallax={drift}>
+      <PreviewButton project={project} onOpen={onOpen} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[16/10]" />
+      <h3 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">{project.name}</h3>
+      <p className="mt-2 max-w-[44ch] text-lg text-muted-foreground">{project.summary}</p>
+      <div className="mt-2 flex flex-wrap gap-x-7">
+        <ProjectLinks links={project.links} project={project.name} />
+      </div>
+    </div>
+  </article>
+);
+
+/** Rows with a preview that trails the mouse. */
+const Index = ({ onOpen }: OpenProps) => {
+  const [hovered, setHovered] = useState<Project | null>(null);
+  const x = useSpring(useMotionValue(0), { stiffness: 180, damping: 24 });
+  const y = useSpring(useMotionValue(0), { stiffness: 180, damping: 24 });
+
+  // Fetch the two previews ahead of the first hover.
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    others.forEach((p) => p.image && (new Image().src = `/projects/${p.image.file}-800.webp`));
+  }, []);
+
+  return (
+    <div
+      className="relative"
+      onPointerMove={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        x.set(Math.min(e.clientX - box.left + 40, box.width - 400));
+        y.set(e.clientY - box.top - 130);
+      }}
+      onPointerLeave={() => setHovered(null)}
+    >
+      <ul className="border-t">
+        {others.map((project) => (
+          <li key={project.id} className="border-b" data-reveal>
+            <button
+              onClick={() => onOpen(project.id)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(project)}
+              className="group grid w-full gap-x-8 gap-y-1 py-6 text-left md:grid-cols-12 md:items-baseline md:py-7"
+            >
+              <span className="stretchy text-2xl font-semibold tracking-tight md:col-span-6 md:text-4xl">{project.name}</span>
+              <span className="text-muted-foreground md:col-span-5">{project.tech.join(', ')}</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="hidden justify-self-end text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 md:block"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <m.div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 z-10 hidden w-[360px] overflow-hidden shadow-2xl md:block"
+        style={{ x, y }}
+        initial={false}
+        animate={{ clipPath: hovered?.image ? 'inset(0% 0% 0% 0%)' : 'inset(50% 0% 50% 0%)' }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {others.map(
+          (p) =>
+            p.image && (
+              <img
+                key={p.id}
+                src={`/projects/${p.image.file}-800.webp`}
+                alt=""
+                loading="lazy"
+                className={hovered?.id === p.id ? 'block w-full' : 'hidden'}
+              />
+            )
+        )}
+      </m.div>
+    </div>
   );
 };
+
+export const Projects = ({ onOpen }: OpenProps) => (
+  <section id="projects" className="overflow-x-clip pb-20 pt-10 md:pb-28">
+    <div className="wrap">
+      <h2 className="section-title" data-words>
+        <SplitText>Featured Projects</SplitText>
+      </h2>
+      <p className="lead mt-5 max-w-[40ch]" data-reveal>
+        A selection of projects that showcase my skills and passion
+      </p>
+    </div>
+
+    <Lead onOpen={onOpen} />
+
+    <div className="mt-20 space-y-28 md:mt-32 md:space-y-40">
+      {scenes.map((project, i) =>
+        i === 0 ? (
+          <WideScene key={project.id} project={project} onOpen={onOpen} />
+        ) : (
+          <SideScene key={project.id} project={project} flip={i % 2 === 0} onOpen={onOpen} />
+        )
+      )}
+    </div>
+
+    <div className="wrap mt-28 grid gap-x-8 gap-y-16 md:mt-44 md:grid-cols-12 md:gap-y-24">
+      {gallery.map((project, i) => (
+        <GalleryItem
+          key={project.id}
+          project={project}
+          onOpen={onOpen}
+          drift={[0, 6, 0, 6, 0][i]}
+          className={
+            [
+              'md:col-span-7',
+              'md:col-span-5 md:mt-40',
+              'md:col-span-5',
+              'md:col-span-7 md:mt-24',
+              'md:col-span-8 md:col-start-3',
+            ][i]
+          }
+        />
+      ))}
+    </div>
+
+    <div className="wrap mt-28 md:mt-32">
+      <h3 className="mb-8 text-3xl font-semibold tracking-tight md:text-4xl">Other Noteworthy Projects</h3>
+      <Index onOpen={onOpen} />
+    </div>
+  </section>
+);
