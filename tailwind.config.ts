@@ -77,8 +77,10 @@ export default {
   plugins: [
     require("tailwindcss-animate"),
     // Room enough for a pinned, full-height composition. A raw screen would switch off every max-* variant.
-    plugin(({ addVariant }) =>
-      addVariant("tall", "@media (min-width: 768px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)"),
-    ),
+    plugin(({ addVariant }) => {
+      addVariant("tall", "@media (min-width: 768px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)");
+      // Phones held sideways.
+      addVariant("short", "@media (max-height: 500px)");
+    }),
   ],
 } satisfies Config;

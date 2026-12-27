@@ -6,7 +6,6 @@ import { gsap, ScrollTrigger, MOTION_OK } from '@/lib/gsap';
  *   data-words     words rise out of their masks (see SplitText)
  *   data-reveal    fades up, staggered with its neighbours
  *   data-clip      image unclips while the [data-settle] layer inside it settles
- *   data-parallax  drifts by the given percentage while on screen
  */
 export const useScrollFx = (root: RefObject<HTMLElement>) => {
   useLayoutEffect(() => {
@@ -44,17 +43,6 @@ export const useScrollFx = (root: RefObject<HTMLElement>) => {
         );
         const picture = frame.querySelector('[data-settle]');
         if (picture) timeline.from(picture, { scale: 1.25, duration: 1.5, ease: 'power3.out' }, 0.1);
-      });
-    });
-
-    mm.add(`${MOTION_OK} and (min-width: 768px)`, () => {
-      gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((layer) => {
-        const amount = Number(layer.dataset.parallax);
-        gsap.fromTo(
-          layer,
-          { yPercent: amount },
-          { yPercent: -amount, ease: 'none', scrollTrigger: { trigger: layer, scrub: true } }
-        );
       });
     });
 

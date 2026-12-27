@@ -42,9 +42,9 @@ const Index = () => {
       <div className="noise" aria-hidden="true" />
       <ScrollProgress />
       <Cursor />
-      <Navbar />
+      <Navbar onOpen={open} />
       <main ref={main}>
-        <Hero />
+        <Hero onOpen={open} />
         <About />
         <Projects onOpen={open} />
         <Lab onOpen={open} />

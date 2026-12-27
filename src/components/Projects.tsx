@@ -2,11 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useMotionValue, useSpring } from 'motion/react';
 import * as m from 'motion/react-m';
+import { Carousel3D } from './Carousel3D';
 import { DotFigure } from './DotFigure';
 import { ProjectImage } from './ProjectImage';
 import { ProjectLinks } from './ProjectLinks';
 import { SplitText } from './SplitText';
 import { StreamFigure } from './StreamFigure';
+import { Tilt } from './Tilt';
 import { projectById, projects, type Project } from '@/data/projects';
 import { gsap, MOTION_OK } from '@/lib/gsap';
 import { DURATION } from '@/lib/speech';
@@ -133,24 +135,28 @@ const PreviewButton = ({
   sizes,
   className,
   imageClass = 'h-full w-full object-cover object-top',
-}: OpenProps & { project: Project; sizes: string; className?: string; imageClass?: string }) => (
-  <button
-    onClick={() => onOpen(project.id)}
-    data-cursor="Open case study"
-    aria-label={`Open the ${project.name} case study`}
-    className={cn('group/shot relative block w-full overflow-hidden bg-card text-left', className)}
-    data-clip
-  >
-    {/* Two layers: GSAP scales the outer one on entry, CSS scales the picture on hover. */}
-    <span data-settle className="block h-full w-full">
-      <ProjectImage
-        image={project.image!}
-        sizes={sizes}
-        className={cn('transition-transform duration-700 ease-out group-hover/shot:scale-[1.03]', imageClass)}
-      />
-    </span>
-  </button>
-);
+  flat = false,
+}: OpenProps & { project: Project; sizes: string; className?: string; imageClass?: string; flat?: boolean }) => {
+  const button = (
+    <button
+      onClick={() => onOpen(project.id)}
+      data-cursor="Open case study"
+      aria-label={`Open the ${project.name} case study`}
+      className={cn('group/shot relative block w-full overflow-hidden bg-card text-left', className)}
+      data-clip
+    >
+      {/* Two layers: GSAP scales the outer one on entry, CSS scales the picture on hover. */}
+      <span data-settle className="block h-full w-full">
+        <ProjectImage
+          image={project.image!}
+          sizes={sizes}
+          className={cn('transition-transform duration-700 ease-out group-hover/shot:scale-[1.03]', imageClass)}
+        />
+      </span>
+    </button>
+  );
+  return flat ? button : <Tilt>{button}</Tilt>;
+};
 
 /** Full-bleed picture first. The before/after photos carry this one. */
 const WideScene = ({ project, onOpen }: OpenProps & { project: Project }) => (
@@ -161,6 +167,7 @@ const WideScene = ({ project, onOpen }: OpenProps & { project: Project }) => (
       sizes="100vw"
       className="aspect-[16/9] md:aspect-[2.7/1]"
       imageClass="h-full w-full object-cover object-bottom"
+      flat
     />
     <div className="wrap mt-8 grid gap-8 md:mt-12 lg:grid-cols-12">
       <div className="lg:col-span-7" data-reveal>
@@ -213,15 +220,13 @@ const SideScene = ({ project, flip, onOpen }: OpenProps & { project: Project; fl
   </article>
 );
 
-const GalleryItem = ({ project, className, drift, onOpen }: OpenProps & { project: Project; className: string; drift: number }) => (
-  <article className={className}>
-    <div data-parallax={drift}>
-      <PreviewButton project={project} onOpen={onOpen} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[16/10]" />
-      <h3 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">{project.name}</h3>
-      <p className="mt-2 max-w-[44ch] text-lg text-muted-foreground">{project.summary}</p>
-      <div className="mt-2 flex flex-wrap gap-x-7">
-        <ProjectLinks links={project.links} project={project.name} />
-      </div>
+const GalleryItem = ({ project, onOpen }: OpenProps & { project: Project }) => (
+  <article>
+    <PreviewButton project={project} onOpen={onOpen} sizes="(min-width: 768px) 56vw, 82vw" className="aspect-[16/10]" />
+    <h3 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">{project.name}</h3>
+    <p className="mt-2 max-w-[44ch] text-lg text-muted-foreground">{project.summary}</p>
+    <div className="mt-2 flex flex-wrap gap-x-7">
+      <ProjectLinks links={project.links} project={project.name} />
     </div>
   </article>
 );
@@ -314,24 +319,12 @@ export const Projects = ({ onOpen }: OpenProps) => (
       )}
     </div>
 
-    <div className="wrap mt-28 grid gap-x-8 gap-y-16 md:mt-44 md:grid-cols-12 md:gap-y-24">
-      {gallery.map((project, i) => (
-        <GalleryItem
-          key={project.id}
-          project={project}
-          onOpen={onOpen}
-          drift={[0, 6, 0, 6, 0][i]}
-          className={
-            [
-              'md:col-span-7',
-              'md:col-span-5 md:mt-40',
-              'md:col-span-5',
-              'md:col-span-7 md:mt-24',
-              'md:col-span-8 md:col-start-3',
-            ][i]
-          }
-        />
-      ))}
+    <div className="mt-28 md:mt-44">
+      <Carousel3D label="More featured projects">
+        {gallery.map((project) => (
+          <GalleryItem key={project.id} project={project} onOpen={onOpen} />
+        ))}
+      </Carousel3D>
     </div>
 
     <div className="wrap mt-28 md:mt-32">

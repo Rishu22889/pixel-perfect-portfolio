@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import * as m from 'motion/react-m';
+import { ErrorBoundary } from './ErrorBoundary';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { cn } from '@/lib/utils';
+
+const CommandMenu = lazy(() => import('./CommandMenu'));
 
 const navLinks = [
   { id: 'home', label: 'Home' },
@@ -18,7 +21,9 @@ const navLinks = [
 
 const sectionIds = navLinks.map((link) => link.id);
 
-export const Navbar = () => {
+export const Navbar = ({ onOpen }: { onOpen: (id: string) => void }) => {
+  const [searching, setSearching] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDark, setIsDark] = useState(true);
@@ -32,6 +37,21 @@ export const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // The menu's code is fetched the first time it is opened.
+  useEffect(() => {
+    if (searching) setSearched(true);
+  }, [searching]);
+
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
+      e.preventDefault();
+      setSearching((open) => !open);
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('light', !isDark);
   }, [isDark]);
@@ -42,6 +62,13 @@ export const Navbar = () => {
     desktop.addEventListener('change', close);
     return () => desktop.removeEventListener('change', close);
   }, []);
+
+  const searchButton = (
+    <button onClick={() => setSearching(true)} className="icon-btn lg:w-auto lg:gap-2 lg:px-3" aria-label="Search" aria-keyshortcuts="Meta+K Control+K">
+      <Search size={18} />
+      <kbd className="hidden font-mono text-xs lg:inline">⌘K</kbd>
+    </button>
+  );
 
   const themeButton = (
     <button
@@ -96,10 +123,14 @@ export const Navbar = () => {
               </a>
             );
           })}
-          <span className="ml-2">{themeButton}</span>
+          <span className="ml-2 flex">
+            {searchButton}
+            {themeButton}
+          </span>
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
+          {searchButton}
           {themeButton}
           <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
             <Dialog.Trigger className="icon-btn text-foreground" aria-label="Open menu">
@@ -141,6 +172,19 @@ export const Navbar = () => {
           </Dialog.Root>
         </div>
       </nav>
+      {searched && (
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <CommandMenu
+              open={searching}
+              onOpenChange={setSearching}
+              sections={navLinks}
+              onProject={onOpen}
+              onTheme={() => setIsDark((dark) => !dark)}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </header>
   );
 };

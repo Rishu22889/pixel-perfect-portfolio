@@ -212,6 +212,14 @@
     @apply inline-flex h-11 w-11 items-center justify-center rounded border border-transparent text-muted-foreground transition-colors duration-200 hover:border-input hover:text-foreground;
   }
 
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .spectral {
     background: linear-gradient(90deg, hsl(254 80% 62%), hsl(224 100% 66%) 40%, hsl(189 90% 60%) 75%, hsl(190 100% 94%));
   }
@@ -285,7 +293,7 @@
 
 @media (min-width: 768px) {
   .hero-name {
-    font-size: min(17.5vw, 36svh);
+    font-size: min(13.5vw, 32svh);
   }
 }
 
