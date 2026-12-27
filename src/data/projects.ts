@@ -244,6 +244,68 @@ export const projects: Project[] = [
     ]
   },
   {
+    id: "grid07",
+    title: "Grid07 – Enterprise Knowledge Graph Agent",
+    name: "Grid07",
+    summary: "Answers questions over knowledge graphs and enterprise documents.",
+    description: "Enterprise search and AI agent platform that retrieves, analyzes, and answers questions over structured knowledge graphs and enterprise documents. Built using Python, FastAPI, and Neo4j with hybrid semantic search, intelligent retrieval, and an interactive web interface for efficient knowledge discovery.",
+    tech: [
+      "Python",
+      "FastAPI",
+      "Knowledge Graph",
+      "LLM",
+      "RAG",
+      "Docker"
+    ],
+    featured: true,
+    image: {
+      file: "grid07",
+      height: 918,
+      alt: "Grid07 chat interface in neon colours with persona selection on the left and a conversation on the right"
+    },
+    links: [
+      {
+        label: "GitHub",
+        url: "https://github.com/Rishu22889/grid07_ai",
+        kind: "code"
+      },
+      {
+        label: "Web Link",
+        url: "https://grid07ai.vercel.app",
+        kind: "live"
+      }
+    ],
+    stages: [
+      {
+        name: "Connect",
+        detail: "Structured knowledge graphs and enterprise documents, with Neo4j for contextual search."
+      },
+      {
+        name: "Retrieve",
+        detail: "Hybrid semantic search picks the relevant context."
+      },
+      {
+        name: "Answer",
+        detail: "LLM-powered semantic querying and response generation."
+      },
+      {
+        name: "Serve",
+        detail: "A FastAPI backend and interactive web interface, containerized with Docker."
+      }
+    ],
+    record: {
+      organization: "Enterprise AI + Knowledge Graph Project",
+      period: "2026",
+      description: "Built an enterprise AI platform that enables semantic search and question answering over structured knowledge graphs and enterprise documents using Retrieval-Augmented Generation (RAG).",
+      highlights: [
+        "Developed a hybrid RAG pipeline for intelligent enterprise document retrieval",
+        "Built FastAPI backend integrated with Neo4j Knowledge Graph for contextual search",
+        "Implemented LLM-powered semantic querying and response generation",
+        "Containerized the complete application using Docker for scalable deployment"
+      ]
+    }
+  },
+  {
     id: "receipt",
     title: "Receipt Reader & Expense Auto-Approval",
     name: "Receipt Reader",
@@ -446,68 +508,6 @@ export const projects: Project[] = [
         "Trained and benchmarked LightGBM, CatBoost, and XGBoost regression models, then implemented a weighted ensemble to improve prediction accuracy",
         "Optimized the LightGBM-based pipeline, achieving 11.42 MAE, 33.04 RMSE, 0.277 R², and 50.14% SMAPE on the validation set",
         "Developed an interactive web application for real-time product price prediction with image upload and automated feature preprocessing"
-      ]
-    }
-  },
-  {
-    id: "grid07",
-    title: "Grid07 – Enterprise Knowledge Graph Agent",
-    name: "Grid07",
-    summary: "Answers questions over knowledge graphs and enterprise documents.",
-    description: "Enterprise search and AI agent platform that retrieves, analyzes, and answers questions over structured knowledge graphs and enterprise documents. Built using Python, FastAPI, and Neo4j with hybrid semantic search, intelligent retrieval, and an interactive web interface for efficient knowledge discovery.",
-    tech: [
-      "Python",
-      "FastAPI",
-      "Knowledge Graph",
-      "LLM",
-      "RAG",
-      "Docker"
-    ],
-    featured: true,
-    image: {
-      file: "grid07",
-      height: 918,
-      alt: "Grid07 chat interface in neon colours with persona selection on the left and a conversation on the right"
-    },
-    links: [
-      {
-        label: "GitHub",
-        url: "https://github.com/Rishu22889/grid07_ai",
-        kind: "code"
-      },
-      {
-        label: "Web Link",
-        url: "https://grid07ai.vercel.app",
-        kind: "live"
-      }
-    ],
-    stages: [
-      {
-        name: "Connect",
-        detail: "Structured knowledge graphs and enterprise documents, with Neo4j for contextual search."
-      },
-      {
-        name: "Retrieve",
-        detail: "Hybrid semantic search picks the relevant context."
-      },
-      {
-        name: "Answer",
-        detail: "LLM-powered semantic querying and response generation."
-      },
-      {
-        name: "Serve",
-        detail: "A FastAPI backend and interactive web interface, containerized with Docker."
-      }
-    ],
-    record: {
-      organization: "Enterprise AI + Knowledge Graph Project",
-      period: "2026",
-      description: "Built an enterprise AI platform that enables semantic search and question answering over structured knowledge graphs and enterprise documents using Retrieval-Augmented Generation (RAG).",
-      highlights: [
-        "Developed a hybrid RAG pipeline for intelligent enterprise document retrieval",
-        "Built FastAPI backend integrated with Neo4j Knowledge Graph for contextual search",
-        "Implemented LLM-powered semantic querying and response generation",
-        "Containerized the complete application using Docker for scalable deployment"
       ]
     }
   },

@@ -21,8 +21,8 @@ interface OpenProps {
 const pick = (...ids: string[]) => ids.map((id) => projectById(id)!);
 
 const lead = projectById('sarvavaani')!;
-const scenes = pick('object', 'vlm', 'receipt', 'warranty');
-const gallery = pick('amazon', 'grid07', 'brain', 'mospi', 'agenthire');
+const scenes = pick('object', 'vlm', 'grid07', 'receipt', 'warranty');
+const gallery = pick('amazon', 'brain', 'mospi', 'agenthire');
 const others = projects.filter((p) => !p.featured);
 
 const chapters = [
@@ -196,7 +196,7 @@ const SideScene = ({ project, flip, onOpen }: OpenProps & { project: Project; fl
       className="aspect-[16/10] lg:aspect-[5/4]"
       imageClass={cn(
         'h-full w-full object-cover object-top',
-        { vlm: 'lg:object-[18%_0]', receipt: 'lg:object-[88%_0]', warranty: 'lg:object-[52%_0]' }[project.id]
+        { vlm: 'lg:object-[18%_0]', grid07: 'lg:object-left-top', receipt: 'lg:object-[88%_0]', warranty: 'lg:object-[52%_0]' }[project.id]
       )}
     />
     <div className={cn('px-5 sm:px-8', flip ? 'lg:pl-12 lg:pr-0 2xl:pl-[max(3rem,calc((100vw-1480px)/2+3rem))]' : 'lg:pl-0 lg:pr-12')}>
